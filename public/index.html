@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cryptbound Dungeon - Celgrid MCP + Phaser 3 Starter</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #0b0e14;
+        color: #e6f0f8;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #game-wrap {
+        position: relative;
+        border: 2px solid #293645;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      .hud-bar {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+        font-size: 13px;
+        font-weight: 700;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      }
+      .hud-pill {
+        background: rgba(11, 15, 22, 0.82);
+        border: 1px solid rgba(62, 224, 168, 0.45);
+        color: #3ee0a8;
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+      .hud-controls {
+        background: rgba(11, 15, 22, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #c8d6e5;
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js"></script>
+  </head>
+  <body>
+    <div id="game-wrap">
+      <div class="hud-bar">
+        <span class="hud-pill">CELGRID MCP + PHASER 3 (24x24 EXACT PIXEL GRID)</span>
+        <span class="hud-controls">Move: A/D or Arrows | Jump: W | Attack: Space</span>
+      </div>
+      <div id="phaser-root"></div>
+    </div>
+    <script>
+      const AUTO_DEMO = new URLSearchParams(location.search).get("demo") === "1";
+
+      class CryptboundScene extends Phaser.Scene {
+        constructor() {
+          super("CryptboundScene");
+        }
+        preload() {
+          this.load.spritesheet("knight_walk", "assets/knight_walk.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("knight_attack", "assets/knight_attack.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("knight_jump", "assets/knight_jump.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("skeleton", "assets/skeleton.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("wraith", "assets/wraith.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("torch", "assets/torch.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("chest", "assets/chest.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("potion", "assets/potion.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("sparks", "assets/sparks.png", { frameWidth: 16, frameHeight: 16 });
+        }
+        create() {
+          const W = 240;
+          const H = 135;
+          // Crisp low-res Dungeon Apollo stone floor and backdrop
+          const g = this.add.graphics();
+          g.fillStyle(0x141824, 1);
+          g.fillRect(0, 0, W, H);
+          // Brick bands
+          for (let y = 16; y < 104; y += 14) {
+            g.fillStyle(y % 28 === 16 ? 0x1b2131 : 0x181d2b, 1);
+            g.fillRect(0, y, W, 12);
+            g.fillStyle(0x111520, 1);
+            for (let x = (y % 28 === 16 ? 0 : 12); x < W; x += 24) {
+              g.fillRect(x, y, 1, 12);
+            }
+          }
+          // Stone dungeon floor
+          g.fillStyle(0x283244, 1);
+          g.fillRect(0, 104, W, 4);
+          g.fillStyle(0x1d2433, 1);
+          g.fillRect(0, 108, W, 27);
+          g.fillStyle(0x3a475f, 1);
+          for (let x = 0; x < W; x += 16) {
+            g.fillRect(x, 104, 14, 2);
+          }
+
+          this.anims.create({ key: "k_walk", frames: this.anims.generateFrameNumbers("knight_walk"), frameRate: 9, repeat: -1 });
+          this.anims.create({ key: "k_attack", frames: this.anims.generateFrameNumbers("knight_attack"), frameRate: 11, repeat: 0 });
+          this.anims.create({ key: "k_jump", frames: this.anims.generateFrameNumbers("knight_jump"), frameRate: 10, repeat: 0 });
+          this.anims.create({ key: "skel_volley", frames: this.anims.generateFrameNumbers("skeleton"), frameRate: 8, repeat: -1 });
+          this.anims.create({ key: "wraith_idle", frames: this.anims.generateFrameNumbers("wraith"), frameRate: 7, repeat: -1 });
+          this.anims.create({ key: "torch_burn", frames: this.anims.generateFrameNumbers("torch"), frameRate: 8, repeat: -1 });
+          this.anims.create({ key: "chest_idle", frames: this.anims.generateFrameNumbers("chest"), frameRate: 6, repeat: -1 });
+          this.anims.create({ key: "potion_glow", frames: this.anims.generateFrameNumbers("potion"), frameRate: 6, repeat: -1 });
+          this.anims.create({ key: "sparks_hit", frames: this.anims.generateFrameNumbers("sparks"), frameRate: 14, repeat: 0 });
+
+          // Background torches & dungeon props
+          this.add.sprite(36, 92, "torch").play("torch_burn");
+          this.add.sprite(124, 92, "torch").play("torch_burn");
+          this.add.sprite(206, 92, "torch").play("torch_burn");
+          this.add.sprite(214, 92, "chest").play("chest_idle");
+          this.add.sprite(22, 94, "potion").play("potion_glow");
+
+          // Enemies
+          this.skeleton = this.add.sprite(168, 92, "skeleton").setFlipX(true).play("skel_volley");
+          this.wraith = this.add.sprite(194, 70, "wraith").setFlipX(true).play("wraith_idle");
+
+          // Hero Knight
+          this.groundY = 92;
+          this.knight = this.add.sprite(56, this.groundY, "knight_walk").play("k_walk");
+          this.vy = 0;
+          this.attacking = false;
+          this.sparks = this.add.sprite(154, 88, "sparks").setVisible(false);
+
+          this.cursors = this.input.keyboard.createCursorKeys();
+          this.keys = this.input.keyboard.addKeys("A,D,W,SPACE");
+          this.demoTime = 0;
+          this.lastDemoStrike = -10;
+        }
+
+        triggerAttack() {
+          if (this.attacking) return;
+          this.attacking = true;
+          this.knight.play("k_attack", true);
+          this.time.delayedCall(180, () => {
+            if (Math.abs(this.knight.x - this.skeleton.x) < 42) {
+              this.sparks.setPosition((this.knight.x + this.skeleton.x) * 0.5, 88).setVisible(true).play("sparks_hit");
+              this.skeleton.setTintFill(0xffffff);
+              this.time.delayedCall(90, () => this.skeleton.clearTint());
+              this.time.delayedCall(260, () => this.sparks.setVisible(false));
+            }
+          });
+          this.knight.once("animationcomplete-k_attack", () => {
+            this.attacking = false;
+            this.knight.play("k_walk", true);
+          });
+        }
+
+        update(_time, delta) {
+          const dt = Math.min(0.05, delta / 1000);
+          this.demoTime += dt;
+          // Gentle hover for Shadow Wraith
+          this.wraith.y = 66 + Math.round(Math.sin(this.demoTime * 3.0) * 4);
+
+          let vx = 0;
+          if (AUTO_DEMO) {
+            // Deterministic showcase choreography: march right, jump, engage skeleton, strike!
+            const cycle = this.demoTime % 6.0;
+            if (cycle < 1.8) {
+              vx = 54;
+              if (cycle > 0.7 && cycle < 0.76 && this.knight.y >= this.groundY) this.vy = -125;
+            } else if (cycle < 3.6) {
+              vx = 0;
+              if (this.demoTime - this.lastDemoStrike > 1.05) {
+                this.lastDemoStrike = this.demoTime;
+                this.triggerAttack();
+              }
+            } else if (cycle < 5.2) {
+              vx = -54;
+            } else {
+              vx = 0;
+            }
+          } else {
+            if (this.cursors.left.isDown || this.keys.A.isDown) vx = -68;
+            else if (this.cursors.right.isDown || this.keys.D.isDown) vx = 68;
+            if ((this.cursors.up.isDown || this.keys.W.isDown) && this.knight.y >= this.groundY) {
+              this.vy = -135;
+              if (!this.attacking) this.knight.play("k_jump", true);
+            }
+            if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) {
+              this.triggerAttack();
+            }
+          }
+
+          if (vx !== 0) {
+            this.knight.setFlipX(vx < 0);
+            this.knight.x = Phaser.Math.Clamp(this.knight.x + vx * dt, 20, 152);
+            if (!this.attacking && this.knight.y >= this.groundY && this.knight.anims.currentAnim?.key !== "k_walk") {
+              this.knight.play("k_walk", true);
+            }
+          } else if (!this.attacking && this.knight.y >= this.groundY && this.knight.anims.currentAnim?.key !== "k_walk") {
+            this.knight.play("k_walk", true);
+          }
+
+          // Vertical physics
+          if (this.knight.y < this.groundY || this.vy < 0) {
+            this.vy += 420 * dt;
+            this.knight.y = Math.min(this.groundY, this.knight.y + this.vy * dt);
+            if (this.knight.y >= this.groundY) this.vy = 0;
+          }
+        }
+      }
+
+      new Phaser.Game({
+        type: Phaser.CANVAS,
+        parent: "phaser-root",
+        width: 240,
+        height: 135,
+        zoom: 4,
+        pixelArt: true,
+        antialias: false,
+        roundPixels: true,
+        scene: [CryptboundScene],
+      });
+    </script>
+  </body>
+</html>

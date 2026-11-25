@@ -1,0 +1,11 @@
+{
+  "name": "celgrid-mcp-phaser-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playable Phaser 3 pixel-perfect dungeon starter wired to Celgrid MCP (exact 1:1 Cryptbound sprites, zero mixels, pixelArt: true).",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx --yes serve public -l 4173",
+    "sync-assets": "python sync_starter_assets.py"
+  }
+}
