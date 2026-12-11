@@ -2,104 +2,168 @@
   "knight_attack": {
     "id": "9ff39b5dd667",
     "title": "Crypt Knight Attack",
-    "width": 24,
-    "height": 24,
+    "width": 64,
+    "height": 64,
     "frames": 6,
     "fps": 10.0,
-    "sheet_width": 144,
-    "sheet_height": 24,
-    "colors": 12,
+    "sheet_width": 384,
+    "sheet_height": 64,
+    "colors": 16,
+    "pivot": [
+      32,
+      62
+    ],
+    "origin": [
+      0.5,
+      0.96875
+    ],
     "png": "assets/knight_attack.png",
     "atlas": "assets/knight_attack.atlas.json"
   },
   "knight_walk": {
     "id": "d0992123db1a",
     "title": "Crypt Knight Walk",
-    "width": 24,
-    "height": 24,
+    "width": 64,
+    "height": 64,
     "frames": 6,
     "fps": 9.0,
-    "sheet_width": 144,
-    "sheet_height": 24,
-    "colors": 12,
+    "sheet_width": 384,
+    "sheet_height": 64,
+    "colors": 16,
+    "pivot": [
+      32,
+      63
+    ],
+    "origin": [
+      0.5,
+      0.984375
+    ],
     "png": "assets/knight_walk.png",
     "atlas": "assets/knight_walk.atlas.json"
   },
   "knight_jump": {
     "id": "37af239e3389",
     "title": "Crypt Knight Jump",
-    "width": 24,
-    "height": 24,
+    "width": 64,
+    "height": 84,
     "frames": 4,
     "fps": 10.0,
-    "sheet_width": 96,
-    "sheet_height": 24,
-    "colors": 12,
+    "sheet_width": 256,
+    "sheet_height": 84,
+    "colors": 16,
+    "pivot": [
+      32,
+      82
+    ],
+    "origin": [
+      0.5,
+      0.97619
+    ],
     "png": "assets/knight_jump.png",
     "atlas": "assets/knight_jump.atlas.json"
   },
   "skeleton": {
     "id": "0ff52b40d9c4",
     "title": "Skeleton Archer Volley",
-    "width": 24,
-    "height": 24,
+    "width": 64,
+    "height": 64,
     "frames": 6,
     "fps": 9.0,
-    "sheet_width": 144,
-    "sheet_height": 24,
+    "sheet_width": 384,
+    "sheet_height": 64,
     "colors": 16,
+    "pivot": [
+      32,
+      62
+    ],
+    "origin": [
+      0.5,
+      0.96875
+    ],
     "png": "assets/skeleton.png",
     "atlas": "assets/skeleton.atlas.json"
   },
   "wraith": {
     "id": "9f9b2d8bc975",
     "title": "Crypt Shadow Wraith",
-    "width": 24,
-    "height": 24,
+    "width": 64,
+    "height": 64,
     "frames": 4,
     "fps": 7.0,
-    "sheet_width": 96,
-    "sheet_height": 24,
+    "sheet_width": 256,
+    "sheet_height": 64,
     "colors": 16,
+    "pivot": [
+      32,
+      62
+    ],
+    "origin": [
+      0.5,
+      0.96875
+    ],
     "png": "assets/wraith.png",
     "atlas": "assets/wraith.atlas.json"
   },
   "torch": {
     "id": "12ae02d6fa0b",
     "title": "Dungeon Torch Brazier",
-    "width": 24,
-    "height": 24,
+    "width": 48,
+    "height": 48,
     "frames": 4,
     "fps": 8.0,
-    "sheet_width": 96,
-    "sheet_height": 24,
+    "sheet_width": 192,
+    "sheet_height": 48,
     "colors": 16,
+    "pivot": [
+      24,
+      46
+    ],
+    "origin": [
+      0.5,
+      0.958333
+    ],
     "png": "assets/torch.png",
     "atlas": "assets/torch.atlas.json"
   },
   "chest": {
     "id": "da51a926ec1c",
     "title": "Ironbound Mimic Chest",
-    "width": 24,
-    "height": 24,
+    "width": 48,
+    "height": 48,
     "frames": 4,
     "fps": 7.0,
-    "sheet_width": 96,
-    "sheet_height": 24,
+    "sheet_width": 192,
+    "sheet_height": 48,
     "colors": 16,
+    "pivot": [
+      24,
+      46
+    ],
+    "origin": [
+      0.5,
+      0.958333
+    ],
     "png": "assets/chest.png",
     "atlas": "assets/chest.atlas.json"
   },
   "potion": {
     "id": "39795adc883f",
     "title": "Ruby Health Potion",
-    "width": 24,
-    "height": 24,
+    "width": 48,
+    "height": 48,
     "frames": 4,
     "fps": 6.0,
-    "sheet_width": 96,
-    "sheet_height": 24,
+    "sheet_width": 192,
+    "sheet_height": 48,
     "colors": 16,
+    "pivot": [
+      24,
+      46
+    ],
+    "origin": [
+      0.5,
+      0.958333
+    ],
     "png": "assets/potion.png",
     "atlas": "assets/potion.atlas.json"
   },
@@ -113,6 +177,14 @@
     "sheet_width": 64,
     "sheet_height": 16,
     "colors": 8,
+    "pivot": [
+      8,
+      8
+    ],
+    "origin": [
+      0.5,
+      0.5
+    ],
     "png": "assets/sparks.png",
     "atlas": "assets/sparks.atlas.json"
   }

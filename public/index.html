@@ -64,7 +64,7 @@
   <body>
     <div id="game-wrap">
       <div class="hud-bar">
-        <span class="hud-pill">CELGRID MCP + PHASER 3 (24x24 EXACT PIXEL GRID)</span>
+        <span class="hud-pill">CELGRID MCP + PHASER 3 (48x48 &amp; 64x64 GROUNDED PIXEL ART)</span>
         <span class="hud-controls">Move: A/D or Arrows | Jump: W | Attack: Space</span>
       </div>
       <div id="phaser-root"></div>
@@ -72,74 +72,87 @@
     <script>
       const AUTO_DEMO = new URLSearchParams(location.search).get("demo") === "1";
 
+      // Exact grounded bottom-edge origins from assets/manifest.json (pivot.y = lowest_opaque_row + 1)
+      const ORIGINS = {
+        knight_walk: [32 / 64, 63 / 64],
+        knight_attack: [32 / 64, 62 / 64],
+        knight_jump: [32 / 64, 82 / 84],
+        skeleton: [32 / 64, 62 / 64],
+        wraith: [32 / 64, 62 / 64],
+        torch: [24 / 48, 46 / 48],
+        chest: [24 / 48, 46 / 48],
+        potion: [24 / 48, 46 / 48],
+        sparks: [8 / 16, 8 / 16],
+      };
+
       class CryptboundScene extends Phaser.Scene {
         constructor() {
           super("CryptboundScene");
         }
         preload() {
-          this.load.spritesheet("knight_walk", "assets/knight_walk.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("knight_attack", "assets/knight_attack.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("knight_jump", "assets/knight_jump.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("skeleton", "assets/skeleton.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("wraith", "assets/wraith.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("torch", "assets/torch.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("chest", "assets/chest.png", { frameWidth: 24, frameHeight: 24 });
-          this.load.spritesheet("potion", "assets/potion.png", { frameWidth: 24, frameHeight: 24 });
+          this.load.spritesheet("knight_walk", "assets/knight_walk.png", { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("knight_attack", "assets/knight_attack.png", { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("knight_jump", "assets/knight_jump.png", { frameWidth: 64, frameHeight: 84 });
+          this.load.spritesheet("skeleton", "assets/skeleton.png", { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("wraith", "assets/wraith.png", { frameWidth: 64, frameHeight: 64 });
+          this.load.spritesheet("torch", "assets/torch.png", { frameWidth: 48, frameHeight: 48 });
+          this.load.spritesheet("chest", "assets/chest.png", { frameWidth: 48, frameHeight: 48 });
+          this.load.spritesheet("potion", "assets/potion.png", { frameWidth: 48, frameHeight: 48 });
           this.load.spritesheet("sparks", "assets/sparks.png", { frameWidth: 16, frameHeight: 16 });
         }
         create() {
-          const W = 240;
-          const H = 135;
-          // Crisp low-res Dungeon Apollo stone floor and backdrop
+          const W = 480;
+          const H = 270;
+          const FLOOR_Y = 228;
+
           const g = this.add.graphics();
           g.fillStyle(0x141824, 1);
           g.fillRect(0, 0, W, H);
-          // Brick bands
-          for (let y = 16; y < 104; y += 14) {
-            g.fillStyle(y % 28 === 16 ? 0x1b2131 : 0x181d2b, 1);
-            g.fillRect(0, y, W, 12);
+          for (let y = 24; y < FLOOR_Y; y += 22) {
+            g.fillStyle(y % 44 === 24 ? 0x1b2131 : 0x181d2b, 1);
+            g.fillRect(0, y, W, 19);
             g.fillStyle(0x111520, 1);
-            for (let x = (y % 28 === 16 ? 0 : 12); x < W; x += 24) {
-              g.fillRect(x, y, 1, 12);
+            for (let x = (y % 44 === 24 ? 0 : 18); x < W; x += 36) {
+              g.fillRect(x, y, 2, 19);
             }
           }
-          // Stone dungeon floor
           g.fillStyle(0x283244, 1);
-          g.fillRect(0, 104, W, 4);
+          g.fillRect(0, FLOOR_Y, W, 6);
           g.fillStyle(0x1d2433, 1);
-          g.fillRect(0, 108, W, 27);
+          g.fillRect(0, FLOOR_Y + 6, W, H - FLOOR_Y - 6);
           g.fillStyle(0x3a475f, 1);
-          for (let x = 0; x < W; x += 16) {
-            g.fillRect(x, 104, 14, 2);
+          for (let x = 0; x < W; x += 24) {
+            g.fillRect(x, FLOOR_Y, 21, 3);
           }
 
           this.anims.create({ key: "k_walk", frames: this.anims.generateFrameNumbers("knight_walk"), frameRate: 9, repeat: -1 });
-          this.anims.create({ key: "k_attack", frames: this.anims.generateFrameNumbers("knight_attack"), frameRate: 11, repeat: 0 });
+          this.anims.create({ key: "k_attack", frames: this.anims.generateFrameNumbers("knight_attack"), frameRate: 10, repeat: 0 });
           this.anims.create({ key: "k_jump", frames: this.anims.generateFrameNumbers("knight_jump"), frameRate: 10, repeat: 0 });
-          this.anims.create({ key: "skel_volley", frames: this.anims.generateFrameNumbers("skeleton"), frameRate: 8, repeat: -1 });
+          this.anims.create({ key: "skel_volley", frames: this.anims.generateFrameNumbers("skeleton"), frameRate: 9, repeat: -1 });
           this.anims.create({ key: "wraith_idle", frames: this.anims.generateFrameNumbers("wraith"), frameRate: 7, repeat: -1 });
           this.anims.create({ key: "torch_burn", frames: this.anims.generateFrameNumbers("torch"), frameRate: 8, repeat: -1 });
-          this.anims.create({ key: "chest_idle", frames: this.anims.generateFrameNumbers("chest"), frameRate: 6, repeat: -1 });
+          this.anims.create({ key: "chest_idle", frames: this.anims.generateFrameNumbers("chest"), frameRate: 7, repeat: -1 });
           this.anims.create({ key: "potion_glow", frames: this.anims.generateFrameNumbers("potion"), frameRate: 6, repeat: -1 });
           this.anims.create({ key: "sparks_hit", frames: this.anims.generateFrameNumbers("sparks"), frameRate: 14, repeat: 0 });
 
-          // Background torches & dungeon props
-          this.add.sprite(36, 92, "torch").play("torch_burn");
-          this.add.sprite(124, 92, "torch").play("torch_burn");
-          this.add.sprite(206, 92, "torch").play("torch_burn");
-          this.add.sprite(214, 92, "chest").play("chest_idle");
-          this.add.sprite(22, 94, "potion").play("potion_glow");
+          const placeGrounded = (x, y, key, animKey, flipX = false) => {
+            const [ox, oy] = ORIGINS[key];
+            return this.add.sprite(x, y, key).setOrigin(ox, oy).setFlipX(flipX).play(animKey);
+          };
 
-          // Enemies
-          this.skeleton = this.add.sprite(168, 92, "skeleton").setFlipX(true).play("skel_volley");
-          this.wraith = this.add.sprite(194, 70, "wraith").setFlipX(true).play("wraith_idle");
+          placeGrounded(48, FLOOR_Y, "torch", "torch_burn");
+          placeGrounded(432, FLOOR_Y, "torch", "torch_burn");
+          placeGrounded(204, FLOOR_Y, "chest", "chest_idle");
+          placeGrounded(268, FLOOR_Y, "potion", "potion_glow");
 
-          // Hero Knight
-          this.groundY = 92;
-          this.knight = this.add.sprite(56, this.groundY, "knight_walk").play("k_walk");
+          this.skeleton = placeGrounded(362, FLOOR_Y, "skeleton", "skel_volley", true);
+          this.wraith = placeGrounded(308, 138, "wraith", "wraith_idle", true);
+
+          this.groundY = FLOOR_Y;
+          this.knight = placeGrounded(124, this.groundY, "knight_walk", "k_walk");
           this.vy = 0;
           this.attacking = false;
-          this.sparks = this.add.sprite(154, 88, "sparks").setVisible(false);
+          this.sparks = this.add.sprite(300, FLOOR_Y - 30, "sparks").setOrigin(0.5, 0.5).setVisible(false);
 
           this.cursors = this.input.keyboard.createCursorKeys();
           this.keys = this.input.keyboard.addKeys("A,D,W,SPACE");
@@ -147,13 +160,19 @@
           this.lastDemoStrike = -10;
         }
 
+        playKnight(animKey, texKey) {
+          const [ox, oy] = ORIGINS[texKey];
+          this.knight.setOrigin(ox, oy);
+          this.knight.play(animKey, true);
+        }
+
         triggerAttack() {
           if (this.attacking) return;
           this.attacking = true;
-          this.knight.play("k_attack", true);
-          this.time.delayedCall(180, () => {
-            if (Math.abs(this.knight.x - this.skeleton.x) < 42) {
-              this.sparks.setPosition((this.knight.x + this.skeleton.x) * 0.5, 88).setVisible(true).play("sparks_hit");
+          this.playKnight("k_attack", "knight_attack");
+          this.time.delayedCall(220, () => {
+            if (Math.abs(this.knight.x - this.skeleton.x) < 88) {
+              this.sparks.setPosition((this.knight.x + this.skeleton.x) * 0.5, this.groundY - 32).setVisible(true).play("sparks_hit");
               this.skeleton.setTintFill(0xffffff);
               this.time.delayedCall(90, () => this.skeleton.clearTint());
               this.time.delayedCall(260, () => this.sparks.setVisible(false));
@@ -161,23 +180,24 @@
           });
           this.knight.once("animationcomplete-k_attack", () => {
             this.attacking = false;
-            this.knight.play("k_walk", true);
+            this.playKnight("k_walk", "knight_walk");
           });
         }
 
         update(_time, delta) {
           const dt = Math.min(0.05, delta / 1000);
           this.demoTime += dt;
-          // Gentle hover for Shadow Wraith
-          this.wraith.y = 66 + Math.round(Math.sin(this.demoTime * 3.0) * 4);
+          this.wraith.y = 138 + Math.round(Math.sin(this.demoTime * 3.0) * 6);
 
           let vx = 0;
           if (AUTO_DEMO) {
-            // Deterministic showcase choreography: march right, jump, engage skeleton, strike!
             const cycle = this.demoTime % 6.0;
             if (cycle < 1.8) {
-              vx = 54;
-              if (cycle > 0.7 && cycle < 0.76 && this.knight.y >= this.groundY) this.vy = -125;
+              vx = 110;
+              if (cycle > 0.7 && cycle < 0.76 && this.knight.y >= this.groundY) {
+                this.vy = -250;
+                if (!this.attacking) this.playKnight("k_jump", "knight_jump");
+              }
             } else if (cycle < 3.6) {
               vx = 0;
               if (this.demoTime - this.lastDemoStrike > 1.05) {
@@ -185,16 +205,14 @@
                 this.triggerAttack();
               }
             } else if (cycle < 5.2) {
-              vx = -54;
-            } else {
-              vx = 0;
+              vx = -110;
             }
           } else {
-            if (this.cursors.left.isDown || this.keys.A.isDown) vx = -68;
-            else if (this.cursors.right.isDown || this.keys.D.isDown) vx = 68;
+            if (this.cursors.left.isDown || this.keys.A.isDown) vx = -135;
+            else if (this.cursors.right.isDown || this.keys.D.isDown) vx = 135;
             if ((this.cursors.up.isDown || this.keys.W.isDown) && this.knight.y >= this.groundY) {
-              this.vy = -135;
-              if (!this.attacking) this.knight.play("k_jump", true);
+              this.vy = -270;
+              if (!this.attacking) this.playKnight("k_jump", "knight_jump");
             }
             if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) {
               this.triggerAttack();
@@ -203,17 +221,16 @@
 
           if (vx !== 0) {
             this.knight.setFlipX(vx < 0);
-            this.knight.x = Phaser.Math.Clamp(this.knight.x + vx * dt, 20, 152);
+            this.knight.x = Phaser.Math.Clamp(this.knight.x + vx * dt, 48, 320);
             if (!this.attacking && this.knight.y >= this.groundY && this.knight.anims.currentAnim?.key !== "k_walk") {
-              this.knight.play("k_walk", true);
+              this.playKnight("k_walk", "knight_walk");
             }
           } else if (!this.attacking && this.knight.y >= this.groundY && this.knight.anims.currentAnim?.key !== "k_walk") {
-            this.knight.play("k_walk", true);
+            this.playKnight("k_walk", "knight_walk");
           }
 
-          // Vertical physics
           if (this.knight.y < this.groundY || this.vy < 0) {
-            this.vy += 420 * dt;
+            this.vy += 760 * dt;
             this.knight.y = Math.min(this.groundY, this.knight.y + this.vy * dt);
             if (this.knight.y >= this.groundY) this.vy = 0;
           }
@@ -223,9 +240,9 @@
       new Phaser.Game({
         type: Phaser.CANVAS,
         parent: "phaser-root",
-        width: 240,
-        height: 135,
-        zoom: 4,
+        width: 480,
+        height: 270,
+        zoom: 2,
         pixelArt: true,
         antialias: false,
         roundPixels: true,
