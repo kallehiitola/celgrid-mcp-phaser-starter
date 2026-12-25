@@ -11,7 +11,7 @@ npm run dev
 ## Add New Matching Enemies or Bosses via Claude Code / Cursor
 1. Register Celgrid MCP:
    ```bash
-   claude mcp add celgrid -e CELGRID_API_KEY=cg_live_your_key -- npx -y celgrid-mcp
+   claude mcp add celgrid -e CELGRID_API_KEY=cg_live_your_key -- npx -y github:kallehiitola/celgrid-mcp
    ```
 2. Ask your coding agent:
    > "Using Celgrid MCP, generate a 24x24 side-view Cryptbound slime boss locked to the `apollo` palette with a 6-frame attack cycle, export its Phaser spritesheet into `public/assets/`, and spawn it in `CryptboundScene`."
