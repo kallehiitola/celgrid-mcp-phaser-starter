@@ -20,3 +20,6 @@ npm run dev
 - Every sprite is an exact 24x24 (or 16x16 VFX) indexed integer grid with zero anti-aliased alpha fringe.
 - Phaser is configured with `pixelArt: true`, `antialias: false`, `roundPixels: true`, and integer `zoom: 4`.
 - Includes `CLAUDE.md` and `.cursor/rules/celgrid-pixel-art.mdc` so AI coding agents preserve palette and grid consistency automatically.
+
+## Bring Your Own Animation
+Have an animation as a GIF? The free [GIF to Sprite Sheet Converter](https://celgrid.ai/tools/gif-to-sprite-sheet) turns it into an atlas and an animation file for Phaser 3 in your browser, and keeps the time of every frame. No sign-in, and your GIF is not uploaded.
