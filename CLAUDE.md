@@ -8,4 +8,4 @@ This game uses **Celgrid MCP (`celgrid-mcp`)** for all pixel art sprites and ani
 - Always call `celgrid_guide` first if starting a fresh session.
 - Generate base poses at `frames: 1, quality: "studio"`, then animate with `source_asset` + `source_frame: 1`.
 - After downloading `pack.zip`, copy `sprite.png` and `atlas.json` into `public/assets/` and load with `pixelArt: true` (integer zoom only).
-- Never drop blurry 1024px diffusion PNGs into `public/assets/`.
+- Never drop large, blurry PNGs into `public/assets/`.
